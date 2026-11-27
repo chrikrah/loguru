@@ -290,10 +290,16 @@ def parse_time(time: str) -> datetime.time:
         If input doesn't match any supported format.
     """
     time = time.strip()
-    reg = re.compile(r"^[\d\.\:]+\s*(?:[ap]m)?$", flags=re.I)
+    reg = re.compile(r"^([\d\.\:]+)\s*([ap]m)?$", flags=re.I)
 
-    if not reg.match(time):
+    match = reg.match(time)
+    if not match:
         return None
+
+    clock, meridiem = match.groups()
+    if meridiem:
+        # The 12-hour formats below expect a space before the AM/PM marker.
+        time = "%s %s" % (clock, meridiem)
 
     formats = [
         "%H",
